@@ -1,0 +1,576 @@
+{
+  "name": "worker1_modulo2_pavez_gabriel",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "session_id",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "correo",
+              "type": "string"
+            },
+            {
+              "name": "empresa",
+              "type": "string"
+            },
+            {
+              "name": "rubro",
+              "type": "string"
+            },
+            {
+              "name": "necesidad",
+              "type": "string"
+            },
+            {
+              "name": "presupuesto",
+              "type": "string"
+            },
+            {
+              "name": "plazo",
+              "type": "string"
+            },
+            {
+              "name": "clasificacion",
+              "type": "string"
+            },
+            {
+              "name": "resumen",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "39f55c9b-7699-48d2-a33b-975975ce8e4c",
+      "name": "Recibir datos del Manager",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e4177b80-3e24-44c4-9e15-93b7871d35cc",
+              "leftValue": "={{ ($json.nombre ?? '').trim() }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "id": "a34011de-fdfd-4d87-aca7-4b41a8ad3e44",
+              "leftValue": "={{ ($json.correo ?? '').trim().toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              },
+              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+            },
+            {
+              "id": "26c499c6-729a-4d36-b84a-feec4ee3febf",
+              "leftValue": "={{ $json.clasificacion }}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              },
+              "rightValue": "^(CALIENTE|TIBIO|FRÍO|ESCALAR)$"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c149fb38-cca5-426f-95da-ef581a28329e",
+      "name": "¿Datos válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "leads",
+        "limit": 1,
+        "filterType": "manual",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "correo",
+              "condition": "eq",
+              "keyValue": "={{ $('Recibir datos del Manager').first().json.correo.trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "matchType": "allFilters"
+      },
+      "id": "ace45971-d745-4c15-87da-c5504ce6a52c",
+      "name": "Buscar lead por correo",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        500,
+        200
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "Supabase · NovaTech"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "385bce46-c3ee-4b91-bd0b-8080da2fc577",
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a59fe334-4350-478c-b209-c6a2611df1b1",
+      "name": "¿El lead ya existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "leads",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "session_id",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.session_id.trim() }}"
+            },
+            {
+              "fieldId": "nombre",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.nombre.trim() }}"
+            },
+            {
+              "fieldId": "correo",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.correo.trim().toLowerCase() }}"
+            },
+            {
+              "fieldId": "empresa",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.empresa || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "rubro",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.rubro || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "necesidad",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.necesidad || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "presupuesto",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.presupuesto || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "plazo",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.plazo || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "clasificacion",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.clasificacion.trim() }}"
+            },
+            {
+              "fieldId": "resumen",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.resumen || '').trim() || 'No informado' }}"
+            }
+          ]
+        }
+      },
+      "id": "44bd2a6e-bf3d-4ebd-9cbd-16c76ca75db9",
+      "name": "Actualizar lead",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "Supabase · NovaTech"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "tableId": "leads",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "session_id",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.session_id.trim() }}"
+            },
+            {
+              "fieldId": "nombre",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.nombre.trim() }}"
+            },
+            {
+              "fieldId": "correo",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.correo.trim().toLowerCase() }}"
+            },
+            {
+              "fieldId": "empresa",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.empresa || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "rubro",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.rubro || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "necesidad",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.necesidad || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "presupuesto",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.presupuesto || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "plazo",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.plazo || '').trim() || 'No informado' }}"
+            },
+            {
+              "fieldId": "clasificacion",
+              "fieldValue": "={{ $('Recibir datos del Manager').first().json.clasificacion.trim() }}"
+            },
+            {
+              "fieldId": "resumen",
+              "fieldValue": "={{ ($('Recibir datos del Manager').first().json.resumen || '').trim() || 'No informado' }}"
+            }
+          ]
+        }
+      },
+      "id": "c309cb64-88b6-4708-8469-241ed620ff2b",
+      "name": "Crear lead",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        200
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "Supabase · NovaTech"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "82c252dc-6a4a-4bd4-80ce-1b441c877559",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "dcee9bc4-b02b-421e-9fd8-354133a5772d",
+              "name": "worker",
+              "value": "worker1_registro_lead",
+              "type": "string"
+            },
+            {
+              "id": "4605f5ec-f3df-44e6-ada2-6bfe151a4c71",
+              "name": "data",
+              "value": "={{ { lead_id: $json.id, accion: $('Crear lead').isExecuted ? 'creado' : 'actualizado', clasificacion: $json.clasificacion } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "466f2f64-9ae1-4069-9e0a-676560ecd86b",
+      "name": "Salida · success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7279602c-616a-484d-bd75-4e5aeac5e515",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "4e2ad8bc-46da-497a-ac7a-379fe7d5100e",
+              "name": "worker",
+              "value": "worker1_registro_lead",
+              "type": "string"
+            },
+            {
+              "id": "faaa0c7c-545a-4930-b5e6-a3fa0d6dc507",
+              "name": "code",
+              "value": "VALIDACION",
+              "type": "string"
+            },
+            {
+              "id": "20d90ec5-81eb-46a5-a716-7c9e8a845b30",
+              "name": "message",
+              "value": "Faltan nombre o clasificación válida, o el correo no tiene un formato válido.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "509f08e6-84b6-41d5-ad0c-72f93fb1007f",
+      "name": "Salida · error de validación",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eda83e1f-58c0-40f4-aeb1-cbcddff40509",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "4f8e9a7c-f703-4d42-b612-f7cee58febfd",
+              "name": "worker",
+              "value": "worker1_registro_lead",
+              "type": "string"
+            },
+            {
+              "id": "3886a9a9-ee70-48d2-980c-8e2f77ee89c6",
+              "name": "code",
+              "value": "SUPABASE",
+              "type": "string"
+            },
+            {
+              "id": "1ccfa170-93c8-4073-8589-803f2442eb3f",
+              "name": "message",
+              "value": "={{ String($json.error?.message ?? $json.error ?? $json.message ?? 'Error desconocido') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "314e099c-38c3-4ce1-ab6b-baa344ee0a99",
+      "name": "Salida · error de Supabase",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Worker 1 · Registro de Lead (Supabase)\n**Tarea atómica:** validar y guardar (crear o actualizar) un lead en la tabla `leads`.\n\n- Entrada: 10 campos de texto (contrato definido en el trigger)\n- Salida OK: `{status:'success', worker, data:{lead_id, accion, clasificacion}}`\n- Salida error: `{status:'error', worker, code, message}` → **nunca muere en silencio**\n- Deduplicación por correo (antes solo lo cuidaba el prompt)\n- Timeout del Worker: 30 s (Settings) · Supabase con reintento ×2",
+        "width": 520,
+        "height": 240,
+        "color": 4
+      },
+      "id": "c62eafab-64a5-4b6f-976f-329688afd173",
+      "name": "Nota W1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir datos del Manager": {
+      "main": [
+        [
+          {
+            "node": "¿Datos válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Datos válidos?": {
+      "main": [
+        [
+          {
+            "node": "Buscar lead por correo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salida · error de validación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar lead por correo": {
+      "main": [
+        [
+          {
+            "node": "¿El lead ya existe?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salida · error de Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿El lead ya existe?": {
+      "main": [
+        [
+          {
+            "node": "Actualizar lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar lead": {
+      "main": [
+        [
+          {
+            "node": "Salida · success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salida · error de Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear lead": {
+      "main": [
+        [
+          {
+            "node": "Salida · success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salida · error de Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 30,
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveManualExecutions": true
+  },
+  "meta": {},
+  "tags": []
+}

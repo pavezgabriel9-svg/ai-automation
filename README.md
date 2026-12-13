@@ -5,7 +5,7 @@ Proyecto evolutivo del curso: un solo workflow de n8n que crece módulo a módul
 | Hito | Estado | Archivo |
 |---|---|---|
 | M1 · Agente base | ✅ | `workflows/checkpoint1_gabriel_pavez.json` |
-| M2 · Multi-agente | ⏳ | — |
+| M2 · Multi-agente (Manager-Worker + Supabase) | ✅ | `workflows/manager_modulo2_pavez_gabriel.json` + `worker1_...` + `worker2_...` |
 | M3 · Memoria (Airtable por Session_ID) | ⏳ | — |
 | M4 · Integraciones (CRM / Calendario) | ⏳ | — |
 | M5 · RAG | ⏳ | — |
@@ -44,3 +44,19 @@ Proyecto evolutivo del curso: un solo workflow de n8n que crece módulo a módul
 - `Hola, ¿qué hacen ustedes?` → responde sin usar la herramienta.
 - `Soy Ana Rojas, ana@ferreteriasur.cl, tengo una ferretería y quiero automatizar las cotizaciones por WhatsApp. Presupuesto USD 2.000, lo necesito en 2 meses.` → resume y pide confirmación.
 - `Sí, todo correcto` → usa la herramienta, registra el lead como CALIENTE y envía el log.
+
+## Checkpoint 2 — Orquestación multi-agente (Manager-Worker)
+
+```
+Manager: [Chat Trigger] → [Lía · AI Agent de triaje (JSON)] → [Switch por intención]
+            ├─ Conversación → respuesta directa
+            ├─ REGISTRAR_LEAD → [Set contrato] → [Execute W1] → traza → [Set contrato] → [Execute W2] → traza → respuesta
+            ├─ ESCALAR_HUMANO → (W1 si hay datos) → supervisor humano (Gmail)
+            └─ Fallback / errores → supervisor humano
+Worker 1: Registro de lead en Supabase (valida, deduplica por correo, crea o actualiza)
+Worker 2: Redacción de correo de seguimiento (LLM → borrador en Gmail)
+```
+
+- Esquema de Supabase: [`sql/supabase_modulo2_pavez_gabriel.sql`](sql/supabase_modulo2_pavez_gabriel.sql) (`leads`, `trazas`, `n8n_chat_histories`).
+- Prompt del Manager: [`prompts/system_prompt_manager_m2.md`](prompts/system_prompt_manager_m2.md).
+- Guía de montaje, texto del PDF y capturas: [`docs/preentrega_modulo2_pavez_gabriel.md`](docs/preentrega_modulo2_pavez_gabriel.md).
