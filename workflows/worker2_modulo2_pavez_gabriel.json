@@ -1,0 +1,353 @@
+{
+  "name": "worker2_modulo2_pavez_gabriel",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "correo",
+              "type": "string"
+            },
+            {
+              "name": "necesidad",
+              "type": "string"
+            },
+            {
+              "name": "clasificacion",
+              "type": "string"
+            },
+            {
+              "name": "resumen",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "703437d9-6b67-4561-bc2b-66461f6aa4f2",
+      "name": "Recibir datos del Manager",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Nombre: {{ $json.nombre }}\nNecesidad: {{ $json.necesidad }}\nClasificación interna: {{ $json.clasificacion }}\nResumen del caso: {{ $json.resumen }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Eres el redactor de correos de NovaTech Automatizaciones (consultora chilena de automatización e IA para pymes). Escribes UN correo de seguimiento para un lead, en español estándar, tono profesional y cercano, máximo 120 palabras, sin lenguaje inclusivo. Firma siempre como \"Equipo NovaTech\".\n\nSegún la clasificación:\n- CALIENTE: agradece, resume su necesidad en una línea y avisa que un consultor lo contactará dentro de 1 día hábil.\n- TIBIO: agradece, resume su necesidad y ofrece enviarle información de servicios y casos de uso.\n- FRÍO: agradece el interés e invítalo a escribir cuando tenga un proyecto concreto.\n- ESCALAR: indica que un consultor revisará su caso personalmente y lo contactará.\n\nProhibido: inventar precios, descuentos, plazos de entrega, casos de éxito o fechas de reunión. No menciones la clasificación interna."
+            }
+          ]
+        }
+      },
+      "id": "b14d60ed-fb3a-4e14-88b1-c37f92040261",
+      "name": "Redactar correo (LLM)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        260,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.4,
+          "timeout": 20000,
+          "maxRetries": 1
+        }
+      },
+      "id": "ea7a25fa-280b-41ca-872a-f26f14cbf2a3",
+      "name": "Modelo OpenAI (redactor)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        520
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"asunto\": {\n      \"type\": \"string\",\n      \"description\": \"Asunto del correo, máximo 70 caracteres\"\n    },\n    \"cuerpo\": {\n      \"type\": \"string\",\n      \"description\": \"Cuerpo del correo en texto plano\"\n    }\n  },\n  \"required\": [\n    \"asunto\",\n    \"cuerpo\"\n  ]\n}"
+      },
+      "id": "4158610d-4e38-4793-89f5-f8b1556c7fd4",
+      "name": "Formato del correo",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        380,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.output.cuerpo }}",
+        "options": {
+          "sendTo": "={{ $('Recibir datos del Manager').first().json.correo }}"
+        }
+      },
+      "id": "efdf2b58-0871-4a5d-8aad-f3c46f01d609",
+      "name": "Guardar borrador en Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "699271e4-8473-4f52-872e-fea65a511c40",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "a78b0918-a3e8-4829-bf1e-be9a7100d8a7",
+              "name": "worker",
+              "value": "worker2_redaccion_correo",
+              "type": "string"
+            },
+            {
+              "id": "95b9ac6a-d84d-4dce-8d36-5eafe17a3a5b",
+              "name": "data",
+              "value": "={{ { borrador_id: $json.id, destinatario: $('Recibir datos del Manager').first().json.correo, asunto: $('Redactar correo (LLM)').first().json.output.asunto } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bfcb7c1a-e8c2-4b6f-a797-ee9ebda3ab18",
+      "name": "Salida · success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0c5376f-67c4-4e05-b5be-0b22d00b7543",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "02e8976e-bfab-4d1c-baac-ee4aaf037065",
+              "name": "worker",
+              "value": "worker2_redaccion_correo",
+              "type": "string"
+            },
+            {
+              "id": "5eb28d47-191c-4bf7-8580-20aed566273c",
+              "name": "code",
+              "value": "LLM",
+              "type": "string"
+            },
+            {
+              "id": "544b657f-e918-4f98-aa01-4f871bc33871",
+              "name": "message",
+              "value": "={{ String($json.error?.message ?? $json.error ?? $json.message ?? 'Error desconocido') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5a944082-7fd4-4b9d-8396-4319c54d46f8",
+      "name": "Salida · error del LLM",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17c435ae-9164-4638-ab04-f07af870dc8e",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "76801b6b-4ec8-48e7-9f27-56de7b9c64fb",
+              "name": "worker",
+              "value": "worker2_redaccion_correo",
+              "type": "string"
+            },
+            {
+              "id": "29c11b79-02d0-4b27-a7b9-ed532730ea2d",
+              "name": "code",
+              "value": "GMAIL",
+              "type": "string"
+            },
+            {
+              "id": "3f266133-4f1a-4fd0-b2ab-425f67377570",
+              "name": "message",
+              "value": "={{ String($json.error?.message ?? $json.error ?? $json.message ?? 'Error desconocido') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "920eac73-75dd-4dd5-8996-0294d435f3b6",
+      "name": "Salida · error de Gmail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Worker 2 · Redacción de correo\n**Tarea atómica:** redactar el correo de seguimiento según la clasificación y dejarlo como **borrador** en Gmail (un humano lo revisa antes de enviar).\n\n- Entrada: nombre, correo, necesidad, clasificacion, resumen\n- Salida OK: `{status:'success', worker, data:{borrador_id, destinatario, asunto}}`\n- Salida error: `{status:'error', worker, code:'LLM'|'GMAIL', message}`\n- Timeout del Worker: 30 s (Settings) · LLM con timeout 20 s",
+        "width": 560,
+        "height": 240,
+        "color": 5
+      },
+      "id": "73916186-9927-4a46-be10-95155e18d165",
+      "name": "Nota W2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir datos del Manager": {
+      "main": [
+        [
+          {
+            "node": "Redactar correo (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo OpenAI (redactor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redactar correo (LLM)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato del correo": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Redactar correo (LLM)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar correo (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Guardar borrador en Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salida · error del LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar borrador en Gmail": {
+      "main": [
+        [
+          {
+            "node": "Salida · success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salida · error de Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 30,
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveManualExecutions": true
+  },
+  "meta": {},
+  "tags": []
+}
