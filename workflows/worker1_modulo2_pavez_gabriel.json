@@ -48,7 +48,7 @@
           ]
         }
       },
-      "id": "4648c51a-5c22-4d55-892d-03860fa1e571",
+      "id": "39f55c9b-7699-48d2-a33b-975975ce8e4c",
       "name": "Recibir datos del Manager",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -68,7 +68,7 @@
           },
           "conditions": [
             {
-              "id": "348eec03-ee66-4c65-97de-5b41ad00a479",
+              "id": "e4177b80-3e24-44c4-9e15-93b7871d35cc",
               "leftValue": "={{ ($json.nombre ?? '').trim() }}",
               "operator": {
                 "type": "string",
@@ -78,7 +78,7 @@
               "rightValue": ""
             },
             {
-              "id": "32b84ef4-0c2d-49dd-afe7-74d7492454ca",
+              "id": "a34011de-fdfd-4d87-aca7-4b41a8ad3e44",
               "leftValue": "={{ ($json.correo ?? '').trim().toLowerCase() }}",
               "operator": {
                 "type": "string",
@@ -87,7 +87,7 @@
               "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
             },
             {
-              "id": "4da38e27-ae54-4e25-a615-5877938ee24c",
+              "id": "26c499c6-729a-4d36-b84a-feec4ee3febf",
               "leftValue": "={{ $json.clasificacion }}",
               "operator": {
                 "type": "string",
@@ -100,7 +100,7 @@
         },
         "options": {}
       },
-      "id": "869c6222-39e8-4441-97dd-9ef2513e7973",
+      "id": "c149fb38-cca5-426f-95da-ef581a28329e",
       "name": "¿Datos válidos?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -126,7 +126,7 @@
         },
         "matchType": "allFilters"
       },
-      "id": "14241cbe-a2a2-4ec1-8454-15c2d41379bc",
+      "id": "ace45971-d745-4c15-87da-c5504ce6a52c",
       "name": "Buscar lead por correo",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -157,7 +157,7 @@
           },
           "conditions": [
             {
-              "id": "bc413944-7fd2-429b-ad45-69a995d4d0c4",
+              "id": "385bce46-c3ee-4b91-bd0b-8080da2fc577",
               "leftValue": "={{ $json.id }}",
               "operator": {
                 "type": "string",
@@ -171,7 +171,7 @@
         },
         "options": {}
       },
-      "id": "1abd60fe-61d2-43ed-9766-be91896fd665",
+      "id": "a59fe334-4350-478c-b209-c6a2611df1b1",
       "name": "¿El lead ya existe?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -240,7 +240,7 @@
           ]
         }
       },
-      "id": "ac2485ff-9174-458e-8e25-a1aef82bb0f3",
+      "id": "44bd2a6e-bf3d-4ebd-9cbd-16c76ca75db9",
       "name": "Actualizar lead",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -307,7 +307,7 @@
           ]
         }
       },
-      "id": "8c85f271-780d-4285-870f-616778a192a4",
+      "id": "c309cb64-88b6-4708-8469-241ed620ff2b",
       "name": "Crear lead",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -331,19 +331,19 @@
         "assignments": {
           "assignments": [
             {
-              "id": "3cedcedf-60aa-4b7a-b075-791bbcbb4009",
+              "id": "82c252dc-6a4a-4bd4-80ce-1b441c877559",
               "name": "status",
               "value": "success",
               "type": "string"
             },
             {
-              "id": "1e842163-90be-47f3-ac6e-948cff159a62",
+              "id": "dcee9bc4-b02b-421e-9fd8-354133a5772d",
               "name": "worker",
               "value": "worker1_registro_lead",
               "type": "string"
             },
             {
-              "id": "df275997-6113-4a3e-8b0c-5e1c50e42a02",
+              "id": "4605f5ec-f3df-44e6-ada2-6bfe151a4c71",
               "name": "data",
               "value": "={{ { lead_id: $json.id, accion: $('Crear lead').isExecuted ? 'creado' : 'actualizado', clasificacion: $json.clasificacion } }}",
               "type": "object"
@@ -352,7 +352,7 @@
         },
         "options": {}
       },
-      "id": "d3a42c81-a6c3-4d0f-a885-2905962d0f61",
+      "id": "466f2f64-9ae1-4069-9e0a-676560ecd86b",
       "name": "Salida · success",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -366,25 +366,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "b83e64d2-fb86-4396-908d-5a2a95f3a63c",
+              "id": "7279602c-616a-484d-bd75-4e5aeac5e515",
               "name": "status",
               "value": "error",
               "type": "string"
             },
             {
-              "id": "867c4e2a-445c-4ade-8216-ffb074fcf1a4",
+              "id": "4e2ad8bc-46da-497a-ac7a-379fe7d5100e",
               "name": "worker",
               "value": "worker1_registro_lead",
               "type": "string"
             },
             {
-              "id": "4e7f8b01-1a19-48c3-8983-ad9547e49fed",
+              "id": "faaa0c7c-545a-4930-b5e6-a3fa0d6dc507",
               "name": "code",
               "value": "VALIDACION",
               "type": "string"
             },
             {
-              "id": "2a64ee74-a137-42f9-9c95-e85b8dde44c5",
+              "id": "20d90ec5-81eb-46a5-a716-7c9e8a845b30",
               "name": "message",
               "value": "Faltan nombre o clasificación válida, o el correo no tiene un formato válido.",
               "type": "string"
@@ -393,7 +393,7 @@
         },
         "options": {}
       },
-      "id": "d6219aca-ff8c-405e-b436-354b057bdc9d",
+      "id": "509f08e6-84b6-41d5-ad0c-72f93fb1007f",
       "name": "Salida · error de validación",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -407,25 +407,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "d21dcaaa-7a99-4632-b675-e5967110031a",
+              "id": "eda83e1f-58c0-40f4-aeb1-cbcddff40509",
               "name": "status",
               "value": "error",
               "type": "string"
             },
             {
-              "id": "5a5bb9e5-0f62-461f-98be-1238adc2fc8a",
+              "id": "4f8e9a7c-f703-4d42-b612-f7cee58febfd",
               "name": "worker",
               "value": "worker1_registro_lead",
               "type": "string"
             },
             {
-              "id": "638afa37-5818-463a-8163-2ed20b525ccb",
+              "id": "3886a9a9-ee70-48d2-980c-8e2f77ee89c6",
               "name": "code",
               "value": "SUPABASE",
               "type": "string"
             },
             {
-              "id": "f915dcd4-089f-4978-b00a-99756ecea895",
+              "id": "1ccfa170-93c8-4073-8589-803f2442eb3f",
               "name": "message",
               "value": "={{ String($json.error?.message ?? $json.error ?? $json.message ?? 'Error desconocido') }}",
               "type": "string"
@@ -434,7 +434,7 @@
         },
         "options": {}
       },
-      "id": "ae8fc974-b89e-4192-82dc-adcc06777d85",
+      "id": "314e099c-38c3-4ce1-ab6b-baa344ee0a99",
       "name": "Salida · error de Supabase",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -450,7 +450,7 @@
         "height": 240,
         "color": 4
       },
-      "id": "440d374c-c362-4322-9d08-3ddee0ec7408",
+      "id": "c62eafab-64a5-4b6f-976f-329688afd173",
       "name": "Nota W1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

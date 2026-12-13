@@ -28,7 +28,7 @@
           ]
         }
       },
-      "id": "703437d9-6b67-4561-bc2b-66461f6aa4f2",
+      "id": "5dbb645e-d0fc-4e5d-8d5e-63d61ba321e9",
       "name": "Recibir datos del Manager",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -50,7 +50,7 @@
           ]
         }
       },
-      "id": "b14d60ed-fb3a-4e14-88b1-c37f92040261",
+      "id": "c0832445-a024-465a-80e4-cd950850c3cd",
       "name": "Redactar correo (LLM)",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.5,
@@ -77,7 +77,7 @@
           "maxRetries": 1
         }
       },
-      "id": "ea7a25fa-280b-41ca-872a-f26f14cbf2a3",
+      "id": "a7d9ba7e-c52a-4f7a-837b-d4a1112e47e5",
       "name": "Modelo OpenAI (redactor)",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
         "schemaType": "manual",
         "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"asunto\": {\n      \"type\": \"string\",\n      \"description\": \"Asunto del correo, máximo 70 caracteres\"\n    },\n    \"cuerpo\": {\n      \"type\": \"string\",\n      \"description\": \"Cuerpo del correo en texto plano\"\n    }\n  },\n  \"required\": [\n    \"asunto\",\n    \"cuerpo\"\n  ]\n}"
       },
-      "id": "4158610d-4e38-4793-89f5-f8b1556c7fd4",
+      "id": "e3c02470-8ab0-49a4-9029-860f0f3126da",
       "name": "Formato del correo",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -116,7 +116,7 @@
           "sendTo": "={{ $('Recibir datos del Manager').first().json.correo }}"
         }
       },
-      "id": "efdf2b58-0871-4a5d-8aad-f3c46f01d609",
+      "id": "a0caddd9-c93f-4138-9a86-0887029f19fb",
       "name": "Guardar borrador en Gmail",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -140,19 +140,19 @@
         "assignments": {
           "assignments": [
             {
-              "id": "699271e4-8473-4f52-872e-fea65a511c40",
+              "id": "523484b1-b88c-45e0-96ce-7056bcc4d8ca",
               "name": "status",
               "value": "success",
               "type": "string"
             },
             {
-              "id": "a78b0918-a3e8-4829-bf1e-be9a7100d8a7",
+              "id": "b317f003-2641-40ec-b92e-207f5fb69757",
               "name": "worker",
               "value": "worker2_redaccion_correo",
               "type": "string"
             },
             {
-              "id": "95b9ac6a-d84d-4dce-8d36-5eafe17a3a5b",
+              "id": "8c18d3dc-f796-4c62-85aa-ff8d413b2015",
               "name": "data",
               "value": "={{ { borrador_id: $json.id, destinatario: $('Recibir datos del Manager').first().json.correo, asunto: $('Redactar correo (LLM)').first().json.output.asunto } }}",
               "type": "object"
@@ -161,7 +161,7 @@
         },
         "options": {}
       },
-      "id": "bfcb7c1a-e8c2-4b6f-a797-ee9ebda3ab18",
+      "id": "77001cfa-632d-4629-a13a-a2b9ecc3dab1",
       "name": "Salida · success",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -175,25 +175,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "b0c5376f-67c4-4e05-b5be-0b22d00b7543",
+              "id": "986993a6-ec61-4577-ad49-73200dbc644c",
               "name": "status",
               "value": "error",
               "type": "string"
             },
             {
-              "id": "02e8976e-bfab-4d1c-baac-ee4aaf037065",
+              "id": "b6b9b2d8-0696-4650-87c5-31d19a0d8b83",
               "name": "worker",
               "value": "worker2_redaccion_correo",
               "type": "string"
             },
             {
-              "id": "5eb28d47-191c-4bf7-8580-20aed566273c",
+              "id": "8fbc5e6f-d6ba-413e-9254-411842c4cc5c",
               "name": "code",
               "value": "LLM",
               "type": "string"
             },
             {
-              "id": "544b657f-e918-4f98-aa01-4f871bc33871",
+              "id": "779d0598-ec3f-4f03-a2e7-a69bcbc2db7d",
               "name": "message",
               "value": "={{ String($json.error?.message ?? $json.error ?? $json.message ?? 'Error desconocido') }}",
               "type": "string"
@@ -202,7 +202,7 @@
         },
         "options": {}
       },
-      "id": "5a944082-7fd4-4b9d-8396-4319c54d46f8",
+      "id": "f695294c-62b9-4d7c-adeb-b4640869b568",
       "name": "Salida · error del LLM",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -216,25 +216,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "17c435ae-9164-4638-ab04-f07af870dc8e",
+              "id": "8879c2b1-57bb-4c0c-8bc6-9a9e855ed3d2",
               "name": "status",
               "value": "error",
               "type": "string"
             },
             {
-              "id": "76801b6b-4ec8-48e7-9f27-56de7b9c64fb",
+              "id": "5ded5609-dfac-4aef-951c-002d8031ce68",
               "name": "worker",
               "value": "worker2_redaccion_correo",
               "type": "string"
             },
             {
-              "id": "29c11b79-02d0-4b27-a7b9-ed532730ea2d",
+              "id": "ea1ce807-fd61-440c-8e46-b99a03056e07",
               "name": "code",
               "value": "GMAIL",
               "type": "string"
             },
             {
-              "id": "3f266133-4f1a-4fd0-b2ab-425f67377570",
+              "id": "51a4f77c-0318-4b1e-bac7-ec8ba718e118",
               "name": "message",
               "value": "={{ String($json.error?.message ?? $json.error ?? $json.message ?? 'Error desconocido') }}",
               "type": "string"
@@ -243,7 +243,7 @@
         },
         "options": {}
       },
-      "id": "920eac73-75dd-4dd5-8996-0294d435f3b6",
+      "id": "683a125f-fbf9-4665-9796-ae035f17b102",
       "name": "Salida · error de Gmail",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -259,7 +259,7 @@
         "height": 240,
         "color": 5
       },
-      "id": "73916186-9927-4a46-be10-95155e18d165",
+      "id": "c01b1199-6955-40f5-89a9-d978600a5f8c",
       "name": "Nota W2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
